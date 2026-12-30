@@ -85,11 +85,13 @@ export async function fetchOrganizationProfile(): Promise<OrganizationProfile> {
 export async function saveOrganizationProfile(
   patch: Partial<OrganizationProfile>,
 ): Promise<OrganizationProfile> {
-  const safePatch = {
+  const safePatch: Partial<OrganizationProfile> = {
     ...patch,
-    social_links: patch.social_links ? sanitizeSocialLinks(patch.social_links) : undefined,
-    logo_url: patch.logo_url !== undefined ? sanitizeUrl(patch.logo_url) : undefined,
-    unesa_logo_url: patch.unesa_logo_url !== undefined ? sanitizeUrl(patch.unesa_logo_url) : undefined,
+    ...(patch.social_links ? { social_links: sanitizeSocialLinks(patch.social_links) } : {}),
+    ...(patch.logo_url !== undefined ? { logo_url: sanitizeUrl(patch.logo_url) } : {}),
+    ...(patch.unesa_logo_url !== undefined
+      ? { unesa_logo_url: sanitizeUrl(patch.unesa_logo_url) }
+      : {}),
   };
 
   if (!supabase) {
@@ -133,7 +135,7 @@ export async function fetchSiteSettings(
 
   for (const row of data ?? []) {
     const key = row.key as keyof SiteSettingsMap;
-    (map as Record<string, unknown>)[key] = row.value;
+    (map as unknown as Record<string, unknown>)[key] = row.value;
   }
   return map;
 }
@@ -154,7 +156,7 @@ export async function upsertSiteSetting<K extends keyof SiteSettingsMap>(
 
   if (!supabase) {
     const store = loadDemoStore();
-    (store.settings as Record<string, unknown>)[key] = value;
+    (store.settings as unknown as Record<string, unknown>)[key] = value;
     saveDemoStore(store);
     return;
   }
